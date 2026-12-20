@@ -15,12 +15,16 @@ header{display:flex;justify-content:space-between;align-items:center;padding:8px
 .btn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:5px 8px;border-radius:8px;font-size:12px}
 .btn.on{border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.15)}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg{max-width:84%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .user{align-self:flex-end;background:#2563eb;color:#fff}
 .ai{align-self:flex-start;background:#141824;border:1px solid #283046}
 .sys{align-self:center;background:rgba(56,189,248,.12);color:#38bdf8;font-size:12px;text-align:center;max-width:92%}
 .msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block}
-.spk-btn{display:inline-block;margin-top:6px;background:#1e2436;border:1px solid #283046;color:#38bdf8;padding:3px 8px;border-radius:6px;font-size:11px}
+.act-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.act-btn{background:#1e2436;border:1px solid #283046;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px}
+.chips{display:flex;gap:6px;padding:6px 10px;overflow-x:auto;background:#0b0d14;border-top:1px solid #1e2436;flex-shrink:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#141824;border:1px solid #283046;color:#cbd5e1;padding:5px 10px;border-radius:99px;font-size:12px;white-space:nowrap;flex-shrink:0}
 #prev{display:none;padding:6px 12px;background:#1e2436;border-top:1px solid #283046;align-items:center;gap:10px;flex-shrink:0}
 #prev.show{display:flex}
 #prevImg{height:40px;width:40px;object-fit:cover;border-radius:6px}
@@ -31,7 +35,7 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
 .send{flex-shrink:0;background:#38bdf8;color:#0b0d14;border:none;border-radius:12px;padding:0 12px;height:38px;font-weight:800;font-size:14px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
-.card{background:#141824;border:1px solid #283046;border-radius:16px;padding:16px;width:100%;max-width:380px}
+.card{background:#141824;border:1px solid #283046;border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:90dvh;overflow-y:auto}
 .card label{display:block;font-size:12px;color:#94a3b8;margin:10px 0 4px}
 .card input,.card textarea{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;padding:8px;border-radius:8px;font-size:14px;height:auto}
 .presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
@@ -51,6 +55,12 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     </div>
   </header>
   <div id="chat"></div>
+  <div class="chips">
+    <button class="chip" onclick="quickAsk('今日の運勢を楽しく占って！')">🔮 今日の運勢</button>
+    <button class="chip" onclick="quickAsk('面白い雑学を1つ教えて！')">💡 面白い雑学</button>
+    <button class="chip" onclick="quickAsk('おすすめの暇つぶしアイデアを3つ出して！')">🎮 暇つぶし提案</button>
+    <button class="chip" onclick="quickAsk('この文章をわかりやすく要約して：')">📝 要約して</button>
+  </div>
   <div id="prev">
     <img id="prevImg" src="">
     <span style="font-size:12px;color:#94a3b8;flex:1">画像を添付中</span>
@@ -71,6 +81,7 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     <label>Gemini APIキー</label>
     <input type="password" id="keyInp" placeholder="AQ....">
     <button class="lbtn" onclick="copyLink()">🔗 キー入力不要の専用URLをコピー</button>
+    <button class="lbtn" style="border-color:#94a3b8;color:#cbd5e1" onclick="exportChat()">💾 会話履歴をテキストでコピー</button>
     <label>🎭 キャラ切り替え</label>
     <div class="presets">
       <button class="pbtn" onclick="setPre('a')">🤖 標準</button>
@@ -87,7 +98,6 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     </div>
   </div>
 </div>
-
 <script>
 (function(){
   var h=location.hash;
@@ -109,6 +119,8 @@ var sysText=localStorage.getItem('yourai_sys')||PRE.a;
 var ttsOn=localStorage.getItem('yourai_tts')==='1';
 var pImg=null,rec=null,isRec=false,box=document.getElementById('chat');
 
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();};}
+
 function unlockAudio(){
   if(!window.speechSynthesis)return;
   var u=new SpeechSynthesisUtterance('');
@@ -127,28 +139,47 @@ function speak(t){
   speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(t);
   u.lang='ja-JP';
+  var vs=speechSynthesis.getVoices();
+  var jp=vs.find(function(v){return v.lang.indexOf('ja')===0;});
+  if(jp)u.voice=jp;
   u.rate=1.05;
   speechSynthesis.speak(u);
+}
+function copyText(txt,btn){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){
+      var old=btn.textContent;btn.textContent='✓ コピー完了';
+      setTimeout(function(){btn.textContent=old;},1500);
+    });
+  }else{prompt('コピーしてください',txt);}
+}
+function addActions(d,text){
+  var row=document.createElement('div');row.className='act-row';
+  var sb=document.createElement('button');sb.className='act-btn';sb.textContent='🔊 読み上げ';
+  sb.onclick=function(){speak(text);};
+  var cb=document.createElement('button');cb.className='act-btn';cb.textContent='📋 コピー';
+  cb.onclick=function(){copyText(text,cb);};
+  row.appendChild(sb);row.appendChild(cb);d.appendChild(row);
 }
 function render(){
   var b=document.getElementById('ttsBtn');
   b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
   box.innerHTML='';
   if(!apiKey)add('sys','右上の「⚙️ 設定」からGemini APIキーを保存してください。');
-  else if(!hist.length)add('sys','✦ yourAI へようこそ！写真・音声・文字で何でも聞いてください。');
+  else if(!hist.length)add('sys','✦ yourAI へようこそ！下のチップや写真・音声・文字で何でも聞いてください。');
   hist.forEach(function(item){add(item.role==='user'?'user':'ai',item.text,item.img);});
 }
 function add(c,t,im){
   var d=document.createElement('div');d.className='msg '+c;
   if(im){var g=document.createElement('img');g.src=im;d.appendChild(g);}
   var s=document.createElement('div');s.textContent=t;d.appendChild(s);
-  if(c==='ai'&&t!=='考え中...'){
-    var sb=document.createElement('button');
-    sb.className='spk-btn';sb.textContent='🔊 読み上げ';
-    sb.onclick=function(){speak(s.textContent);};
-    d.appendChild(sb);
-  }
+  if(c==='ai'&&t!=='考え中...')addActions(d,t);
   box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
+}
+function quickAsk(txt){
+  var inp=document.getElementById('inp');
+  if(txt.slice(-1)==='：'){inp.value=txt;inp.focus();return;}
+  inp.value=txt;sendMsg();
 }
 function pickImg(el){
   var f=el.files&&el.files.item(0);if(!f)return;
@@ -195,6 +226,12 @@ function copyLink(){
   if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){alert('専用URLをコピーしました！');});
   else prompt('コピーしてください',u);
 }
+function exportChat(){
+  if(!hist.length){alert('保存する会話がありません');return;}
+  var out=hist.map(function(m){return(m.role==='user'?'自分: ':'AI: ')+m.text;}).join('\n\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(out).then(function(){alert('全会話履歴をコピーしました！');});
+  else prompt('コピーしてください',out);
+}
 function clrChat(){if(!confirm('履歴を消去しますか？'))return;hist=[];localStorage.removeItem('yourai_hist');render();}
 async function sendMsg(){
   var inp=document.getElementById('inp'),btn=document.getElementById('sendBtn'),txt=inp.value.trim();
@@ -219,10 +256,7 @@ async function sendMsg(){
     var part=cand.content.parts.shift();
     var rep=part.text;
     w.firstChild.textContent=rep;
-    var sb=document.createElement('button');
-    sb.className='spk-btn';sb.textContent='🔊 読み上げ';
-    sb.onclick=function(){speak(rep);};
-    w.appendChild(sb);
+    addActions(w,rep);
     if(ttsOn)speak(rep);
     var lastUser=hist.at(-1);
     if(lastUser)lastUser.b64=null;
