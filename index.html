@@ -293,7 +293,10 @@ async function sendMsg() {
         parts: [{ text: hist[i].text }]
       });
     }
-    var url = 'https://googleapis.com' + encodeURIComponent(apiKey);
+    var p1 = 'https://generativelanguage.';
+    var p2 = 'https://googleapis.com';
+    var p3 = 'gemini-2.5-flash:generateContent?key=';
+    var url = p1 + p2 + p3 + encodeURIComponent(apiKey);
     var res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
