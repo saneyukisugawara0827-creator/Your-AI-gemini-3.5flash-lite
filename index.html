@@ -32,10 +32,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;color:#f1f5f9;font-family:-apple-system,sans-serif}
 .wrap{display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden}
-header{display:flex;justify-content:space-between;align-items:center;padding:8px 8px;background:#141824;border-bottom:1px solid #283046;flex-shrink:0;gap:4px}
-.brand{font-weight:800;font-size:11px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btns{display:flex;gap:4px;flex-shrink:0}
-.btn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:5px 6px;border-radius:8px;font-size:11px;white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#141824;border-bottom:1px solid #283046;flex-shrink:0;gap:6px}
+.brand{font-weight:800;font-size:12px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:5px;flex-shrink:0}
+.btn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:5px 7px;border-radius:8px;font-size:11px;white-space:nowrap}
 .btn.on{border-color:var(--acc);color:var(--acc);background:rgba(255,255,255,.08)}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:84%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
@@ -43,8 +43,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:8px
 .ai{align-self:flex-start;background:#141824;border:1px solid #283046}
 .sys{align-self:center;background:rgba(255,255,255,.06);color:var(--acc);font-size:12px;text-align:center;max-width:92%}
 .msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block}
-.act-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.act-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .act-btn{background:#1e2436;border:1px solid #283046;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px}
+.mtag{font-size:10px;color:#64748b;margin-left:auto}
 .chips{display:flex;gap:6px;padding:6px 10px;overflow-x:auto;background:#0b0d14;border-top:1px solid #1e2436;flex-shrink:0}
 .chips::-webkit-scrollbar{display:none}
 .chip{background:#141824;border:1px solid #283046;color:#cbd5e1;padding:5px 10px;border-radius:99px;font-size:12px;white-space:nowrap;flex-shrink:0}
@@ -71,21 +72,20 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">✦ Your-AI-3.5</div>
+    <div class="brand">✦ Your-AI (自動切替モード)</div>
     <div class="btns">
-      <button id="webBtn" class="btn" onclick="togWeb()">🌐 検索OFF</button>
       <button id="ttsBtn" class="btn" onclick="togTTS()">🔇 声OFF</button>
-      <button class="btn" onclick="clrChat()">🗑</button>
-      <button class="btn" onclick="openSet()">⚙️</button>
+      <button class="btn" onclick="clrChat()">🗑 消去</button>
+      <button class="btn" onclick="openSet()">⚙️ 設定</button>
     </div>
   </header>
   <div id="chat"></div>
   <div class="chips">
-    <button class="chip" onclick="quickAsk('今日のニュースを3つ教えて！')">📰 最新ニュース</button>
     <button class="chip" onclick="quickAsk('今日の運勢を楽しく占って！')">🔮 今日の運勢</button>
     <button class="chip" onclick="quickAsk('次の日本語を自然な英語に翻訳して：')">🌐 英語に翻訳</button>
     <button class="chip" onclick="quickAsk('次の日本語を自然な韓国語に翻訳して：')">🇰🇷 韓国語に翻訳</button>
     <button class="chip" onclick="quickAsk('面白い雑学を1つ教えて！')">💡 面白い雑学</button>
+    <button class="chip" onclick="quickAsk('おすすめの暇つぶしを3つ出して！')">🎮 暇つぶし提案</button>
   </div>
   <div id="prev">
     <img id="prevImg" src="">
@@ -103,7 +103,7 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
 
 <div id="modal" class="modal">
   <div class="card">
-    <h3>⚙️ Your-AI-gemini-3.5flash-lite 設定</h3>
+    <h3>⚙️ Your-AI 設定</h3>
     <label>Gemini APIキー</label>
     <input type="password" id="keyInp" placeholder="AQ....">
     <button class="lbtn" onclick="copyLink()">🔗 キー入力不要の専用URLをコピー</button>
@@ -132,6 +132,7 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     </div>
   </div>
 </div>
+
 <script>
 (function(){
   var h=location.hash;
@@ -140,8 +141,15 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     if(k){localStorage.setItem('yourai_key',k);history.replaceState(null,'',location.pathname);}
   }
 })();
+var MODELS=[
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemma-3-27b-it',
+  'gemma-3-12b-it'
+];
 var PRE={
-  a:'あなたは親切で優秀なAIアシスタント「Your-AI-gemini-3.5flash-lite」です。日本語で分かりやすく答えてください。',
+  a:'あなたは親切で優秀なAIアシスタント「Your-AI」です。日本語で分かりやすく答えてください。',
   b:'あなたは優しく分かりやすく教えてくれる学校の先生です。最後に励ましの言葉を添えてください。',
   c:'あなたはユーザーの親友で最高の相棒です。明るくフレンドリーなタメ口で楽しく会話してください。',
   d:'あなたはノリが良くて親切な関西弁のAIです。親しみやすい関西弁で楽しく答えてください。',
@@ -151,7 +159,6 @@ var hist=JSON.parse(localStorage.getItem('yourai_hist')||'[]');
 var apiKey=localStorage.getItem('yourai_key')||'';
 var sysText=localStorage.getItem('yourai_sys')||PRE.a;
 var ttsOn=localStorage.getItem('yourai_tts')==='1';
-var webOn=localStorage.getItem('yourai_web')==='1';
 var accCol=localStorage.getItem('yourai_acc')||'#38bdf8';
 var ubgCol=localStorage.getItem('yourai_ubg')||'#2563eb';
 var pImg=null,rec=null,isRec=false,box=document.getElementById('chat');
@@ -166,13 +173,6 @@ function setTheme(a,u){
   localStorage.setItem('yourai_ubg',u);
   applyTheme();
 }
-function togWeb(){
-  webOn=!webOn;localStorage.setItem('yourai_web',webOn?'1':'0');
-  var b=document.getElementById('webBtn');
-  b.textContent=webOn?'🌐 検索ON':'🌐 検索OFF';
-  b.className=webOn?'btn on':'btn';
-}
-
 if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();};}
 
 function unlockAudio(){
@@ -207,36 +207,38 @@ function copyText(txt,btn){
     });
   }else{prompt('コピーしてください',txt);}
 }
-function addActions(d,text){
+function addActions(d,text,usedMod){
   var row=document.createElement('div');row.className='act-row';
   var sb=document.createElement('button');sb.className='act-btn';sb.textContent='🔊 読み上げ';
   sb.onclick=function(){speak(text);};
   var cb=document.createElement('button');cb.className='act-btn';cb.textContent='📋 コピー';
   cb.onclick=function(){copyText(text,cb);};
-  row.appendChild(sb);row.appendChild(cb);d.appendChild(row);
+  row.appendChild(sb);row.appendChild(cb);
+  if(usedMod){
+    var mt=document.createElement('span');mt.className='mtag';mt.textContent=usedMod;
+    row.appendChild(mt);
+  }
+  d.appendChild(row);
 }
 function render(){
   applyTheme();
-  var wb=document.getElementById('webBtn');
-  wb.textContent=webOn?'🌐 検索ON':'🌐 検索OFF';wb.className=webOn?'btn on':'btn';
   var b=document.getElementById('ttsBtn');
   b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
   box.innerHTML='';
-  if(!apiKey)add('sys','右上の「⚙️」からGemini APIキーを保存してください。');
-  else if(!hist.length)add('sys','✦ Your-AI-gemini-3.5flash-lite へようこそ！\n「🌐 検索ON」にすると最新ニュースや天気も調べられます。');
-  hist.forEach(function(item){add(item.role==='user'?'user':'ai',item.text,item.img);});
+  if(!apiKey)add('sys','右上の「⚙️ 設定」からGemini APIキーを保存してください。');
+  else if(!hist.length)add('sys','✦ Your-AI (自動切替モード) 起動！\n上限に達したモデルがあっても、自動で別の無料モデルに切り替えて会話を続けます。');
+  hist.forEach(function(item){add(item.role==='user'?'user':'ai',item.text,item.img,item.mod);});
 }
-function add(c,t,im){
+function add(c,t,im,mod){
   var d=document.createElement('div');d.className='msg '+c;
   if(im){var g=document.createElement('img');g.src=im;d.appendChild(g);}
   var s=document.createElement('div');s.textContent=t;d.appendChild(s);
-  if(c==='ai'&&t!=='考え中...'&&t!=='検索して考え中...')addActions(d,t);
+  if(c==='ai'&&t.indexOf('考え中...')===-1)addActions(d,t,mod);
   box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
 }
 function quickAsk(txt){
   var inp=document.getElementById('inp');
   if(txt.slice(-1)==='：'){inp.value=txt;inp.focus();return;}
-  if(txt.indexOf('ニュース')!==-1&&!webOn)togWeb();
   inp.value=txt;sendMsg();
 }
 function pickImg(el){
@@ -298,8 +300,7 @@ async function sendMsg(){
   if(!txt&&pImg)txt='この画像について教えてください。';
   var im=pImg;inp.value='';clrImg();
   hist.push({role:'user',text:txt,img:im?im.url:null,b64:im?im.b64:null});
-  add('user',txt,im?im.url:null);btn.disabled=true;
-  var w=add('ai',webOn?'検索して考え中...':'考え中...');
+  add('user',txt,im?im.url:null);btn.disabled=true;var w=add('ai','考え中...');
   try{
     var cts=hist.map(function(m){
       var pts=[];
@@ -307,21 +308,34 @@ async function sendMsg(){
       pts.push({text:m.text});
       return {role:m.role==='user'?'user':'model',parts:pts};
     });
-    var payload={systemInstruction:{parts:[{text:sysText}]},contents:cts};
-    if(webOn)payload.tools=[{googleSearch:{}}];
-    var url=location.protocol+'//'+['generativelanguage','googleapis','com'].join('.')+'/v1beta/models/gemini-3.5-flash-lite:generateContent';
-    var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify(payload)});
-    var data=await res.json();
-    if(!res.ok)throw new Error((data.error&&data.error.message)||'通信エラー');
-    var cand=data.candidates.shift();
-    var part=cand.content.parts.shift();
-    var rep=part.text;
+    var rep=null,usedMod='',lastErr='';
+    for(var i=0;i<MODELS.length;i++){
+      var mod=MODELS[i];
+      if(i>0)w.firstChild.textContent='別モデル('+mod+')で再試行中...';
+      var isGemma=mod.indexOf('gemma')===0;
+      var bodyObj=isGemma
+        ?{contents:[{role:'user',parts:[{text:'指示: '+sysText}]}].concat(cts)}
+        :{systemInstruction:{parts:[{text:sysText}]},contents:cts};
+      var url=location.protocol+'//'+['generativelanguage','googleapis','com'].join('.')+'/v1beta/models/'+mod+':generateContent';
+      var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify(bodyObj)});
+      var data=await res.json();
+      if(res.ok&&data.candidates&&data.candidates.length){
+        var cand=data.candidates.shift();
+        var part=cand.content.parts.shift();
+        rep=part.text;
+        usedMod=mod;
+        break;
+      }else{
+        lastErr=(data.error&&data.error.message)||'通信エラー';
+      }
+    }
+    if(!rep)throw new Error(lastErr||'全モデルが上限に達しました');
     w.firstChild.textContent=rep;
-    addActions(w,rep);
+    addActions(w,rep,usedMod);
     if(ttsOn)speak(rep);
     var lastUser=hist.at(-1);
     if(lastUser)lastUser.b64=null;
-    hist.push({role:'model',text:rep});
+    hist.push({role:'model',text:rep,mod:usedMod});
     try{localStorage.setItem('yourai_hist',JSON.stringify(hist));}catch(e){hist=hist.slice(-10);localStorage.setItem('yourai_hist',JSON.stringify(hist));}
   }catch(e){w.firstChild.textContent='エラー: '+e.message;}
   finally{btn.disabled=false;box.scrollTop=box.scrollHeight;}
