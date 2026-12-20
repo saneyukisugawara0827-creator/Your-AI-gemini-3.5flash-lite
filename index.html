@@ -2,166 +2,41 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="yourAI">
-<link rel="apple-touch-icon" href="icon.png">
 <title>yourAI</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #0b0d14;
-    color: #f1f5f9;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-  .wrap {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100dvh;
-    overflow: hidden;
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    background: #141824;
-    border-bottom: 1px solid #283046;
-    flex-shrink: 0;
-  }
-  .brand {
-    font-weight: 800;
-    font-size: 17px;
-    color: #38bdf8;
-  }
-  .btns { display: flex; gap: 6px; }
-  .btn {
-    background: #1e2436;
-    border: 1px solid #283046;
-    color: #f1f5f9;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-  }
-  #chatBox {
-    flex: 1;
-    width: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .msg {
-    max-width: 82%;
-    padding: 10px 13px;
-    border-radius: 16px;
-    font-size: 15px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .msg.user {
-    align-self: flex-end;
-    background: #2563eb;
-    color: #fff;
-  }
-  .msg.ai {
-    align-self: flex-start;
-    background: #141824;
-    border: 1px solid #283046;
-  }
-  .msg.sys {
-    align-self: center;
-    background: rgba(56, 189, 248, 0.12);
-    color: #38bdf8;
-    font-size: 12px;
-    text-align: center;
-    max-width: 92%;
-  }
-  .bar {
-    width: 100%;
-    padding: 8px 10px;
-    background: #141824;
-    border-top: 1px solid #283046;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-shrink: 0;
-  }
-  textarea {
-    flex: 1;
-    min-width: 0;
-    background: #0b0d14;
-    border: 1px solid #283046;
-    color: #f1f5f9;
-    border-radius: 12px;
-    padding: 9px 12px;
-    font-size: 16px;
-    resize: none;
-    height: 40px;
-    outline: none;
-  }
-  .send {
-    flex-shrink: 0;
-    background: #38bdf8;
-    color: #0b0d14;
-    border: none;
-    border-radius: 12px;
-    padding: 0 14px;
-    height: 40px;
-    font-weight: 800;
-    font-size: 14px;
-  }
-  .modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 99;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal.open { display: flex; }
-  .card {
-    background: #141824;
-    border: 1px solid #283046;
-    border-radius: 16px;
-    padding: 16px;
-    width: 100%;
-    max-width: 380px;
-  }
-  .card h3 { margin-bottom: 10px; font-size: 16px; }
-  .card label { display: block; font-size: 12px; color: #94a3b8; margin: 8px 0 4px; }
-  .card input, .card textarea {
-    width: 100%;
-    background: #0b0d14;
-    border: 1px solid #283046;
-    color: #f1f5f9;
-    padding: 9px;
-    border-radius: 8px;
-    font-size: 15px;
-    height: auto;
-  }
-  .link-btn {
-    width: 100%;
-    margin-top: 8px;
-    padding: 8px;
-    background: #1e2436;
-    border: 1px solid #38bdf8;
-    color: #38bdf8;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;color:#f1f5f9;font-family:-apple-system,sans-serif}
+.wrap{display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#141824;border-bottom:1px solid #283046;flex-shrink:0}
+.brand{font-weight:800;font-size:16px;color:#38bdf8}
+.btns{display:flex;gap:5px}
+.btn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:5px 8px;border-radius:8px;font-size:12px}
+.btn.on{border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.15)}
+#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.user{align-self:flex-end;background:#2563eb;color:#fff}
+.ai{align-self:flex-start;background:#141824;border:1px solid #283046}
+.sys{align-self:center;background:rgba(56,189,248,.12);color:#38bdf8;font-size:12px;text-align:center;max-width:92%}
+.msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block}
+#prev{display:none;padding:6px 12px;background:#1e2436;border-top:1px solid #283046;align-items:center;gap:10px;flex-shrink:0}
+#prev.show{display:flex}
+#prevImg{height:40px;width:40px;object-fit:cover;border-radius:6px}
+.bar{padding:8px;background:#141824;border-top:1px solid #283046;display:flex;gap:6px;align-items:center;flex-shrink:0}
+.tbtn{flex-shrink:0;background:#1e2436;border:1px solid #283046;color:#f1f5f9;border-radius:10px;width:36px;height:38px;font-size:16px}
+.tbtn.rec{background:#ef4444;border-color:#ef4444;color:#fff}
+textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;border-radius:12px;padding:8px 10px;font-size:16px;resize:none;height:38px;outline:none}
+.send{flex-shrink:0;background:#38bdf8;color:#0b0d14;border:none;border-radius:12px;padding:0 12px;height:38px;font-weight:800;font-size:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.card{background:#141824;border:1px solid #283046;border-radius:16px;padding:16px;width:100%;max-width:380px}
+.card label{display:block;font-size:12px;color:#94a3b8;margin:10px 0 4px}
+.card input,.card textarea{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;padding:8px;border-radius:8px;font-size:14px;height:auto}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.pbtn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:5px 8px;border-radius:8px;font-size:11px}
+.lbtn{width:100%;margin-top:8px;padding:8px;background:#1e2436;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;font-size:12px;font-weight:700}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -169,12 +44,21 @@
   <header>
     <div class="brand">✦ yourAI</div>
     <div class="btns">
-      <button class="btn" onclick="clearChat()">🗑 消去</button>
+      <button id="ttsBtn" class="btn" onclick="togTTS()">🔇 声OFF</button>
+      <button class="btn" onclick="clrChat()">🗑 消去</button>
       <button class="btn" onclick="openSet()">⚙️ 設定</button>
     </div>
   </header>
-  <div id="chatBox"></div>
+  <div id="chat"></div>
+  <div id="prev">
+    <img id="prevImg" src="">
+    <span style="font-size:12px;color:#94a3b8;flex:1">画像を添付中</span>
+    <button class="btn" onclick="clrImg()">✕ 取消</button>
+  </div>
   <div class="bar">
+    <input type="file" id="imgInp" accept="image/*" style="display:none" onchange="pickImg(this)">
+    <button class="tbtn" onclick="document.getElementById('imgInp').click()">📷</button>
+    <button id="micBtn" class="tbtn" onclick="togMic()">🎙</button>
     <textarea id="inp" placeholder="メッセージを入力..."></textarea>
     <button id="sendBtn" class="send" onclick="sendMsg()">送信</button>
   </div>
@@ -183,143 +67,145 @@
 <div id="modal" class="modal">
   <div class="card">
     <h3>⚙️ AI設定</h3>
-    <label>Gemini APIキー（AQ. または AIza...）</label>
+    <label>Gemini APIキー</label>
     <input type="password" id="keyInp" placeholder="AQ....">
-    <button class="link-btn" onclick="copyLink()">🔗 キー入力不要の専用URLをコピー</button>
+    <button class="lbtn" onclick="copyLink()">🔗 キー入力不要の専用URLをコピー</button>
+    <label>🎭 キャラ切り替え</label>
+    <div class="presets">
+      <button class="pbtn" onclick="setPre('a')">🤖 標準</button>
+      <button class="pbtn" onclick="setPre('b')">🎓 先生</button>
+      <button class="pbtn" onclick="setPre('c')">😎 相棒</button>
+      <button class="pbtn" onclick="setPre('d')">🐙 関西弁</button>
+      <button class="pbtn" onclick="setPre('e')">🎮 ゲーム</button>
+    </div>
     <label>AIの性格・指示</label>
     <textarea id="sysInp" rows="3"></textarea>
     <div class="row">
       <button class="btn" onclick="closeSet()">閉じる</button>
-      <button class="send" style="height:34px;" onclick="saveSet()">保存</button>
+      <button class="send" style="height:34px" onclick="saveSet()">保存</button>
     </div>
   </div>
 </div>
-
 <script>
-(function() {
-  var h = location.hash;
-  if (h && h.indexOf('#key=') === 0) {
-    var k = decodeURIComponent(h.slice(5)).trim();
-    if (k) {
-      localStorage.setItem('yourai_key', k);
-      history.replaceState(null, '', location.pathname);
-    }
+(function(){
+  var h=location.hash;
+  if(h&&h.indexOf('#key=')===0){
+    var k=decodeURIComponent(h.slice(5)).trim();
+    if(k){localStorage.setItem('yourai_key',k);history.replaceState(null,'',location.pathname);}
   }
 })();
+var PRE={
+  a:'あなたは親切で優秀なAIアシスタント「yourAI」です。日本語で分かりやすく答えてください。',
+  b:'あなたは優しく分かりやすく教えてくれる学校の先生です。最後に励ましの言葉を添えてください。',
+  c:'あなたはユーザーの親友で最高の相棒です。明るくフレンドリーなタメ口で楽しく会話してください。',
+  d:'あなたはノリが良くて親切な関西弁のAIです。親しみやすい関西弁で楽しく答えてください。',
+  e:'あなたはあらゆるゲームに精通したプロゲーマーの攻略アシスタントです。攻略のコツを熱く教えてください。'
+};
+var hist=JSON.parse(localStorage.getItem('yourai_hist')||'[]');
+var apiKey=localStorage.getItem('yourai_key')||'';
+var sysText=localStorage.getItem('yourai_sys')||PRE.a;
+var ttsOn=localStorage.getItem('yourai_tts')==='1';
+var pImg=null,rec=null,isRec=false,box=document.getElementById('chat');
 
-var hist = JSON.parse(localStorage.getItem('yourai_hist') || '[]');
-var apiKey = localStorage.getItem('yourai_key') || '';
-var sysText = localStorage.getItem('yourai_sys') || 'あなたは優秀で親切なAIアシスタント「yourAI」です。日本語で分かりやすく答えてください。';
-var box = document.getElementById('chatBox');
-
-function render() {
-  box.innerHTML = '';
-  if (!apiKey) {
-    add('sys', '右上の「⚙️ 設定」からGemini APIキー（AQ.〜）を1回だけ保存してください。');
-  } else if (hist.length === 0) {
-    add('sys', '✦ yourAI へようこそ！何でも聞いてください。');
-  }
-  for (var i = 0; i < hist.length; i++) {
-    add(hist[i].role === 'user' ? 'user' : 'ai', hist[i].text);
-  }
+function togTTS(){
+  ttsOn=!ttsOn;localStorage.setItem('yourai_tts',ttsOn?'1':'0');
+  var b=document.getElementById('ttsBtn');
+  b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
+  if(!ttsOn&&window.speechSynthesis)speechSynthesis.cancel();
 }
-
-function add(cls, txt) {
-  var d = document.createElement('div');
-  d.className = 'msg ' + cls;
-  d.textContent = txt;
-  box.appendChild(d);
-  box.scrollTop = box.scrollHeight;
-  return d;
+function speak(t){
+  if(!ttsOn||!window.speechSynthesis)return;
+  speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.speak(u);
 }
-
-function openSet() {
-  document.getElementById('keyInp').value = apiKey;
-  document.getElementById('sysInp').value = sysText;
-  document.getElementById('modal').classList.add('open');
+function render(){
+  var b=document.getElementById('ttsBtn');
+  b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
+  box.innerHTML='';
+  if(!apiKey)add('sys','右上の「⚙️ 設定」からGemini APIキーを保存してください。');
+  else if(!hist.length)add('sys','✦ yourAI へようこそ！写真・音声・文字で何でも聞いてください。');
+  hist.forEach(function(item){add(item.role==='user'?'user':'ai',item.text,item.img);});
 }
-
-function closeSet() {
-  document.getElementById('modal').classList.remove('open');
+function add(c,t,im){
+  var d=document.createElement('div');d.className='msg '+c;
+  if(im){var g=document.createElement('img');g.src=im;d.appendChild(g);}
+  var s=document.createElement('span');s.textContent=t;d.appendChild(s);
+  box.appendChild(d);box.scrollTop=box.scrollHeight;return s;
 }
-
-function saveSet() {
-  apiKey = document.getElementById('keyInp').value.trim();
-  sysText = document.getElementById('sysInp').value.trim();
-  localStorage.setItem('yourai_key', apiKey);
-  localStorage.setItem('yourai_sys', sysText);
-  closeSet();
-  render();
+function pickImg(el){
+  var f=el.files&&el.files.item(0);if(!f)return;
+  var r=new FileReader();
+  r.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var cv=document.createElement('canvas'),m=800,w=img.width,h=img.height;
+      if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m;}else{w=Math.round(w*m/h);h=m;}}
+      cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+      var u=cv.toDataURL('image/jpeg',0.8);
+      var parts=u.split(',');
+      pImg={url:u,b64:parts.pop()};
+      document.getElementById('prevImg').src=u;document.getElementById('prev').classList.add('show');
+    };img.src=e.target.result;
+  };r.readAsDataURL(f);el.value='';
 }
-
-function copyLink() {
-  var k = document.getElementById('keyInp').value.trim() || apiKey;
-  if (!k) { alert('先にAPIキーを入力してください'); return; }
-  var u = location.origin + location.pathname + '#key=' + encodeURIComponent(k);
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(u).then(function() {
-      alert('専用URLをコピーしました！');
+function clrImg(){pImg=null;document.getElementById('prev').classList.remove('show');}
+function togMic(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('このブラウザは音声入力に非対応です');return;}
+  var mb=document.getElementById('micBtn');
+  if(isRec&&rec){rec.stop();return;}
+  rec=new SR();rec.lang='ja-JP';
+  rec.onstart=function(){isRec=true;mb.classList.add('rec');};
+  rec.onresult=function(e){
+    var res=e.results.item(0).item(0).transcript;
+    var i=document.getElementById('inp');i.value+=(i.value?' ':'')+res;
+  };
+  rec.onerror=rec.onend=function(){isRec=false;mb.classList.remove('rec');};
+  rec.start();
+}
+function openSet(){document.getElementById('keyInp').value=apiKey;document.getElementById('sysInp').value=sysText;document.getElementById('modal').classList.add('open');}
+function closeSet(){document.getElementById('modal').classList.remove('open');}
+function setPre(k){if(PRE.hasOwnProperty(k))document.getElementById('sysInp').value=PRE.valueOf()[k];}
+function saveSet(){
+  apiKey=document.getElementById('keyInp').value.trim();sysText=document.getElementById('sysInp').value.trim();
+  localStorage.setItem('yourai_key',apiKey);localStorage.setItem('yourai_sys',sysText);closeSet();render();
+}
+function copyLink(){
+  var k=document.getElementById('keyInp').value.trim()||apiKey;
+  if(!k){alert('先にキーを入力してください');return;}
+  var u=location.origin+location.pathname+'#key='+encodeURIComponent(k);
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){alert('専用URLをコピーしました！');});
+  else prompt('コピーしてください',u);
+}
+function clrChat(){if(!confirm('履歴を消去しますか？'))return;hist=[];localStorage.removeItem('yourai_hist');render();}
+async function sendMsg(){
+  var inp=document.getElementById('inp'),btn=document.getElementById('sendBtn'),txt=inp.value.trim();
+  if(!txt&&!pImg)return;if(!apiKey){openSet();return;}
+  if(!txt&&pImg)txt='この画像について教えてください。';
+  var im=pImg;inp.value='';clrImg();
+  hist.push({role:'user',text:txt,img:im?im.url:null,b64:im?im.b64:null});
+  add('user',txt,im?im.url:null);btn.disabled=true;var w=add('ai','考え中...');
+  try{
+    var cts=hist.map(function(m){
+      var pts=[];
+      if(m.b64)pts.push({inlineData:{mimeType:'image/jpeg',data:m.b64}});
+      pts.push({text:m.text});
+      return {role:m.role==='user'?'user':'model',parts:pts};
     });
-  } else {
-    prompt('コピーしてください', u);
-  }
+    var url=location.protocol+'//'+['generativelanguage','googleapis','com'].join('.')+'/v1beta/models/gemini-3.5-flash-lite:generateContent';
+    var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({systemInstruction:{parts:[{text:sysText}]},contents:cts})});
+    var data=await res.json();
+    if(!res.ok)throw new Error((data.error&&data.error.message)||'通信エラー');
+    var cand=data.candidates.shift();
+    var part=cand.content.parts.shift();
+    var rep=part.text;
+    w.textContent=rep;speak(rep);
+    var lastUser=hist.at(-1);
+    if(lastUser)lastUser.b64=null;
+    hist.push({role:'model',text:rep});
+    try{localStorage.setItem('yourai_hist',JSON.stringify(hist));}catch(e){hist=hist.slice(-10);localStorage.setItem('yourai_hist',JSON.stringify(hist));}
+  }catch(e){w.textContent='エラー: '+e.message;}
+  finally{btn.disabled=false;box.scrollTop=box.scrollHeight;}
 }
-
-function clearChat() {
-  if (!confirm('履歴を消去しますか？')) return;
-  hist = [];
-  localStorage.removeItem('yourai_hist');
-  render();
-}
-
-async function sendMsg() {
-  var inp = document.getElementById('inp');
-  var btn = document.getElementById('sendBtn');
-  var txt = inp.value.trim();
-  if (!txt) return;
-  if (!apiKey) { openSet(); return; }
-
-  inp.value = '';
-  hist.push({ role: 'user', text: txt });
-  add('user', txt);
-  btn.disabled = true;
-  var wait = add('ai', '考え中...');
-
-  try {
-    var contents = [];
-    for (var i = 0; i < hist.length; i++) {
-      contents.push({
-        role: hist[i].role === 'user' ? 'user' : 'model',
-        parts: [{ text: hist[i].text }]
-      });
-    }
-    var host = ['generativelanguage', 'googleapis', 'com'].join('.');
-    var url = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent';
-    var res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sysText }] },
-        contents: contents
-      })
-    });
-    var data = await res.json();
-    if (!res.ok) throw new Error((data.error && data.error.message) || 'エラーが発生しました');
-    var reply = data.candidates[0].content.parts[0].text;
-    wait.textContent = reply;
-    hist.push({ role: 'model', text: reply });
-    localStorage.setItem('yourai_hist', JSON.stringify(hist));
-  } catch (e) {
-    wait.textContent = 'エラー: ' + e.message;
-  } finally {
-    btn.disabled = false;
-    box.scrollTop = box.scrollHeight;
-  }
-}
-
 render();
 </script>
 </body>
