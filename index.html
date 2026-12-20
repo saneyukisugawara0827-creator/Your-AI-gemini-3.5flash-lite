@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8"> 
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b0d14'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='%2338bdf8'>✦</text></svg>">
+<meta charset="UTF-8">
+<link id="appIcon" rel="apple-touch-icon">
+<script>
+(function(){
+  var c=document.createElement('canvas');c.width=180;c.height=180;
+  var x=c.getContext('2d');
+  x.fillStyle='#0ea5e9';x.fillRect(0,0,180,180);
+  x.fillStyle='#ffffff';
+  x.beginPath();
+  x.moveTo(90,36);x.quadraticCurveTo(96,84,144,90);
+  x.quadraticCurveTo(96,96,90,144);x.quadraticCurveTo(84,96,36,90);
+  x.quadraticCurveTo(84,84,90,36);x.fill();
+  x.beginPath();
+  x.moveTo(132,38);x.quadraticCurveTo(135,54,151,57);
+  x.quadraticCurveTo(135,60,132,76);x.quadraticCurveTo(129,60,113,57);
+  x.quadraticCurveTo(129,54,132,38);x.fill();
+  document.getElementById('appIcon').href=c.toDataURL('image/png');
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Your-AI-3.5">
+<meta name="apple-mobile-web-app-title" content="your ai">
 <title>Your-AI-gemini-3.5flash-lite</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -99,7 +116,8 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
       <button class="send" style="height:34px" onclick="saveSet()">保存</button>
     </div>
   </div>
-</div><script>
+</div>
+<script>
 (function(){
   var h=location.hash;
   if(h&&h.indexOf('#key=')===0){
@@ -167,7 +185,7 @@ function render(){
   b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
   box.innerHTML='';
   if(!apiKey)add('sys','右上の「⚙️ 設定」からGemini APIキーを保存してください。');
-  else if(!hist.length)add('sys','✦ Your-AI-gemini-3.5flash-lite へようこそ！写真・音声・文字で何でも聞いてください。');
+  else if(!hist.length)add('sys','✦ Your-AI-gemini-3.5flash-lite へようこそ！下のチップや写真・音声・文字で何でも聞いてください。');
   hist.forEach(function(item){add(item.role==='user'?'user':'ai',item.text,item.img);});
 }
 function add(c,t,im){
@@ -270,4 +288,3 @@ render();
 </script>
 </body>
 </html>
-
