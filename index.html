@@ -20,6 +20,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:8px
 .ai{align-self:flex-start;background:#141824;border:1px solid #283046}
 .sys{align-self:center;background:rgba(56,189,248,.12);color:#38bdf8;font-size:12px;text-align:center;max-width:92%}
 .msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block}
+.spk-btn{display:inline-block;margin-top:6px;background:#1e2436;border:1px solid #283046;color:#38bdf8;padding:3px 8px;border-radius:6px;font-size:11px}
 #prev{display:none;padding:6px 12px;background:#1e2436;border-top:1px solid #283046;align-items:center;gap:10px;flex-shrink:0}
 #prev.show{display:flex}
 #prevImg{height:40px;width:40px;object-fit:cover;border-radius:6px}
@@ -86,6 +87,7 @@ textarea{flex:1;min-width:0;background:#0b0d14;border:1px solid #283046;color:#f
     </div>
   </div>
 </div>
+
 <script>
 (function(){
   var h=location.hash;
@@ -107,15 +109,26 @@ var sysText=localStorage.getItem('yourai_sys')||PRE.a;
 var ttsOn=localStorage.getItem('yourai_tts')==='1';
 var pImg=null,rec=null,isRec=false,box=document.getElementById('chat');
 
+function unlockAudio(){
+  if(!window.speechSynthesis)return;
+  var u=new SpeechSynthesisUtterance('');
+  u.volume=0;
+  speechSynthesis.speak(u);
+}
 function togTTS(){
   ttsOn=!ttsOn;localStorage.setItem('yourai_tts',ttsOn?'1':'0');
   var b=document.getElementById('ttsBtn');
   b.textContent=ttsOn?'🔊 声ON':'🔇 声OFF';b.className=ttsOn?'btn on':'btn';
-  if(!ttsOn&&window.speechSynthesis)speechSynthesis.cancel();
+  if(ttsOn)speak('音声読み上げをオンにしました');
+  else if(window.speechSynthesis)speechSynthesis.cancel();
 }
 function speak(t){
-  if(!ttsOn||!window.speechSynthesis)return;
-  speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.speak(u);
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang='ja-JP';
+  u.rate=1.05;
+  speechSynthesis.speak(u);
 }
 function render(){
   var b=document.getElementById('ttsBtn');
@@ -128,8 +141,14 @@ function render(){
 function add(c,t,im){
   var d=document.createElement('div');d.className='msg '+c;
   if(im){var g=document.createElement('img');g.src=im;d.appendChild(g);}
-  var s=document.createElement('span');s.textContent=t;d.appendChild(s);
-  box.appendChild(d);box.scrollTop=box.scrollHeight;return s;
+  var s=document.createElement('div');s.textContent=t;d.appendChild(s);
+  if(c==='ai'&&t!=='考え中...'){
+    var sb=document.createElement('button');
+    sb.className='spk-btn';sb.textContent='🔊 読み上げ';
+    sb.onclick=function(){speak(s.textContent);};
+    d.appendChild(sb);
+  }
+  box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
 }
 function pickImg(el){
   var f=el.files&&el.files.item(0);if(!f)return;
@@ -180,6 +199,7 @@ function clrChat(){if(!confirm('履歴を消去しますか？'))return;hist=[];
 async function sendMsg(){
   var inp=document.getElementById('inp'),btn=document.getElementById('sendBtn'),txt=inp.value.trim();
   if(!txt&&!pImg)return;if(!apiKey){openSet();return;}
+  if(ttsOn)unlockAudio();
   if(!txt&&pImg)txt='この画像について教えてください。';
   var im=pImg;inp.value='';clrImg();
   hist.push({role:'user',text:txt,img:im?im.url:null,b64:im?im.b64:null});
@@ -198,12 +218,17 @@ async function sendMsg(){
     var cand=data.candidates.shift();
     var part=cand.content.parts.shift();
     var rep=part.text;
-    w.textContent=rep;speak(rep);
+    w.firstChild.textContent=rep;
+    var sb=document.createElement('button');
+    sb.className='spk-btn';sb.textContent='🔊 読み上げ';
+    sb.onclick=function(){speak(rep);};
+    w.appendChild(sb);
+    if(ttsOn)speak(rep);
     var lastUser=hist.at(-1);
     if(lastUser)lastUser.b64=null;
     hist.push({role:'model',text:rep});
     try{localStorage.setItem('yourai_hist',JSON.stringify(hist));}catch(e){hist=hist.slice(-10);localStorage.setItem('yourai_hist',JSON.stringify(hist));}
-  }catch(e){w.textContent='エラー: '+e.message;}
+  }catch(e){w.firstChild.textContent='エラー: '+e.message;}
   finally{btn.disabled=false;box.scrollTop=box.scrollHeight;}
 }
 render();
