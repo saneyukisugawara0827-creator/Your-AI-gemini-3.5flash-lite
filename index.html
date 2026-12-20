@@ -183,8 +183,8 @@
 <div id="modal" class="modal">
   <div class="card">
     <h3>⚙️ AI設定</h3>
-    <label>Gemini APIキー</label>
-    <input type="password" id="keyInp" placeholder="AIzaSy...">
+    <label>Gemini APIキー（AQ. または AIza...）</label>
+    <input type="password" id="keyInp" placeholder="AQ....">
     <button class="link-btn" onclick="copyLink()">🔗 キー入力不要の専用URLをコピー</button>
     <label>AIの性格・指示</label>
     <textarea id="sysInp" rows="3"></textarea>
@@ -215,7 +215,7 @@ var box = document.getElementById('chatBox');
 function render() {
   box.innerHTML = '';
   if (!apiKey) {
-    add('sys', '右上の「⚙️ 設定」からGemini APIキーを1回だけ保存してください。');
+    add('sys', '右上の「⚙️ 設定」からGemini APIキー（AQ.〜）を1回だけ保存してください。');
   } else if (hist.length === 0) {
     add('sys', '✦ yourAI へようこそ！何でも聞いてください。');
   }
@@ -294,10 +294,13 @@ async function sendMsg() {
       });
     }
     var host = ['generativelanguage', 'googleapis', 'com'].join('.');
-    var url = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    var url = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent';
     var res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sysText }] },
         contents: contents
