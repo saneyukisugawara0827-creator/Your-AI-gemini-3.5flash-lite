@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="yourAI">
+<link rel="apple-touch-icon" href="icon.png">
+<title>yourAI - 智能チャットアシスタント</title>
+<style>
+  :root {
+    --bg: #0b0d14;
+    --surface: #141824;
+    --surface2: #1e2436;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --text: #f1f5f9;
+    --text-sub: #94a3b8;
+    --border: #283046;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(20, 24, 36, 0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 18px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-btns { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #chatBox {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.system {
+    align-self: center;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: var(--accent);
+    font-size: 12px;
+    text-align: center;
+    max-width: 92%;
+  }
+  .input-area {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  textarea {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 15px;
+    resize: none;
+    max-height: 120px;
+    outline: none;
+    font-family: inherit;
+  }
+  .send-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0b0d14;
+    border: none;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    height: 42px;
+  }
+  .send-btn:disabled { opacity: 0.4; }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal.active { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .modal-card h3 { margin-bottom: 12px; font-size: 16px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .btn-save {
+    background: var(--accent);
+    color: #0b0d14;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">✦ yourAI</div>
+  <div class="header-btns">
+    <button class="icon-btn" onclick="clearChat()">🗑 履歴消去</button>
+    <button class="icon-btn" onclick="openSettings()">⚙️ API設定</button>
+  </div>
+</header>
+
+<div id="chatBox"></div>
+
+<div class="input-area">
+  <textarea id="userInput" rows="1" placeholder="メッセージを入力..." oninput="autoResize(this)"></textarea>
+  <button id="sendBtn" class="send-btn" onclick="sendMessage()">送信</button>
+</div>
+
+<div id="settingsModal" class="modal">
+  <div class="modal-card">
+    <h3>⚙️ AI設定</h3>
+    <div class="form-group">
+      <label>Gemini APIキー（Google AI Studioで無料取得）</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    </div>
+    <div class="form-group">
+      <label>AIの性格・役割（カスタム指示）</label>
+      <textarea id="sysPromptInput" rows="3" placeholder="例：親切で賢いAIアシスタントとして日本語で分かりやすく答えてください。"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="icon-btn" onclick="closeSettings()">閉じる</button>
+      <button class="btn-save" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let chatHistory = JSON.parse(localStorage.getItem('yourai_history') || '[]');
+  let apiKey = localStorage.getItem('yourai_apikey') || '';
+  let sysPrompt = localStorage.getItem('yourai_sysprompt') || 'あなたは優秀で親切なAIアシスタント「yourAI」です。質問に対して分かりやすく、的確に日本語で答えてください。';
+
+  const chatBox = document.getElementById('chatBox');
+  const userInput = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function renderMessages() {
+    chatBox.innerHTML = '';
+    if (!apiKey) {
+      addBubble('system', 'はじめに右上の「⚙️ API設定」から、Google AI Studioの無料Gemini APIキーを設定してください。');
+    } else if (chatHistory.length === 0) {
+      addBubble('system', '✦ yourAI へようこそ！何でも質問してください。');
+    }
+    chatHistory.forEach(item => {
+      addBubble(item.role === 'user' ? 'user' : 'ai', item.text);
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function addBubble(type, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + type;
+    div.textContent = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return div;
+  }
+
+  function openSettings() {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('sysPromptInput').value = sysPrompt;
+    document.getElementById('settingsModal').classList.add('active');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+  }
+
+  function saveSettings() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    sysPrompt = document.getElementById('sysPromptInput').value.trim();
+    localStorage.setItem('yourai_apikey', apiKey);
+    localStorage.setItem('yourai_sysprompt', sysPrompt);
+    closeSettings();
+    renderMessages();
+  }
+
+  function clearChat() {
+    if (!confirm('チャット履歴をすべて消去しますか？')) return;
+    chatHistory = [];
+    localStorage.removeItem('yourai_history');
+    renderMessages();
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+    if (!apiKey) {
+      openSettings();
+      return;
+    }
+
+    userInput.value = '';
+    userInput.style.height = 'auto';
+    chatHistory.push({ role: 'user', text });
+    addBubble('user', text);
+
+    sendBtn.disabled = true;
+    const thinkingBubble = addBubble('ai', '考え中...');
+
+    try {
+      const contents = chatHistory.map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || '通信エラーが発生しました');
+      }
+
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '回答を取得できませんでした。';
+      thinkingBubble.textContent = reply;
+      chatHistory.push({ role: 'model', text: reply });
+      localStorage.setItem('yourai_history', JSON.stringify(chatHistory));
+    } catch (err) {
+      thinkingBubble.textContent = 'エラー: ' + err.message;
+    } finally {
+      sendBtn.disabled = false;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+
+  renderMessages();
+</script>
+</body>
+</html>
